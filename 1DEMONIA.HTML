@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEMONIA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+            background: url('1606058247_preview_Ryi9ik-2.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 10px 20px;
+            background-color: rgba(0, 0, 0, 0.8);
+            box-sizing: border-box;
+        }
+
+        header img {
+            height: 70px;
+        }
+
+        header nav {
+            display: flex;
+            gap: 25px;
+        }
+
+        header nav a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+        }
+
+        header nav a:hover {
+            color: #ff4b5c;
+            text-shadow: 0 0 10px #ff4b5c;
+        }
+
+        .container {
+            display: flex;
+            max-width: 700px;
+            width: 100%;
+            background-color: rgba(26, 26, 26, 0.9);
+            border-radius: 8px;
+            padding: 50px;
+            margin: auto;
+            gap: 100px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.7);
+        }
+
+        .sidebar {
+            flex: 1;
+            padding: 20px;
+            border-right: 1px solid #333;
+        }
+
+        .sidebar h2 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #ff4b5c;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar li {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar img {
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+        }
+
+        .sidebar a {
+            text-decoration: none;
+            color: #fff;
+            display: block;
+            padding: 10px;
+            border: 1px solid transparent;
+            text-align: center;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .sidebar a:hover {
+            color: #fff;
+            background: rgba(255, 75, 92, 0.2);
+            box-shadow: 0 0 10px #ff4b5c;
+            border: 1px solid #ff4b5c;
+        }
+
+        .content {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .content h2 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #ff4b5c;
+        }
+
+        .content p {
+            margin: 10px 0;
+        }
+
+        .content .price {
+            color: #ff4b5c;
+            font-weight: bold;
+        }
+
+        .content .kit-command {
+            margin: 10px 0;
+            color: #ff4b5c;
+            font-weight: bold;
+        }
+
+        .content .buy-button {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #ff4b5c;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-align: center;
+            align-self: flex-end;
+        }
+
+        .content .buy-button:hover {
+            box-shadow: 0 0 15px #ffd700;
+            background-color: #ffd700;
+            color: #000;
+        }
+
+        footer {
+            background-color: rgba(0, 0, 0, 0.8);
+            text-align: center;
+            padding: 10px 20px;
+            margin-top: 20px;
+        }
+
+        footer p {
+            font-size: 12px;
+            color: #bbb;
+        }
+
+        footer a {
+            color: #ff4b5c;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="icon_1.png" alt="Логотип">
+        <nav>
+            <a href="#">Главная</a>
+            <a href="#">Акции</a>
+            <a href="#">Правила</a>
+            <a href="#">Контакты</a>
+        </nav>
+    </header>
+    <div class="container">
+        <aside class="sidebar">
+            <h2>Выберите товар:</h2>
+            <ul>
+                <li>
+                    <img src="Enchanted_Leather_Cap_29.png" alt="Страж">
+                    <a href="#" class="product" data-price="10" data-prefix="Страж">Страж</a>
+                </li>
+                <li>
+                    <img src="Enchanted_Iron_Helmet_29.png" alt="Герой">
+                    <a href="#" class="product" data-price="20" data-prefix="Герой">Герой</a>
+                </li>
+                <li>
+                    <img src="Enchanted_Golden_Helmet_29.jpg" alt="Элита">
+                    <a href="#" class="product" data-price="30" data-prefix="Элита">Элита</a>
+                </li>
+                <li>
+                    <img src="Enchanted_Diamond_Helmet_29.jpg" alt="Князь">
+                    <a href="#" class="product" data-price="40" data-prefix="Князь">Князь</a>
+                </li>
+                <li>
+                    <img src="Enchanted_Netherite_Helmet_29.png" alt="Демон">
+                    <a href="#" class="product" data-price="50" data-prefix="Демон">Демон</a>
+                </li>
+            </ul>
+        </aside>
+        <main class="content">
+            <h2>Информация о товаре</h2>
+            <p>Префикс в чате: <span class="prefix" style="color: #ff4b5c">[Барон]</span></p>
+            <p>Команда: <span class="kit-command">/kit Барон</span></p>
+            <p>Стоимость: <span class="price">0 руб.</span></p>
+            <a href="#" class="buy-button">Приобрести</a>
+        </main>
+    </div>
+
+    <script>
+        const products = document.querySelectorAll('.product');
+        const priceElement = document.querySelector('.price');
+        const prefixElement = document.querySelector('.prefix');
+        const kitCommandElement = document.querySelector('.kit-command');
+
+        products.forEach(product => {
+            product.addEventListener('click', (event) => {
+                event.preventDefault(); 
+
+               
+                const price = product.getAttribute('data-price');
+                const prefix = product.getAttribute('data-prefix');
+
+               
+                priceElement.textContent = `${price} руб.`;
+                prefixElement.textContent = `[${prefix}]`;
+                kitCommandElement.textContent = `/kit ${prefix}`;
+            });
+        });
+    </script>
+</body>
+</html>

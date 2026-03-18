@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIAS — Web Designer & Interactive Creator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #06050a;
+  --black2: #0c0a14;
+  --pink: #ff2060;
+  --pink2: #ff5590;
+  --gold: #e8b84b;
+  --gold2: #ffd97a;
+  --purple: #7c3aed;
+  --purple2: #a855f7;
+  --white: #f5f0ff;
+  --muted: rgba(245,240,255,0.38);
+  --muted2: rgba(245,240,255,0.18);
+  --glass: rgba(255,255,255,0.03);
+  --glass2: rgba(255,255,255,0.06);
+  --border: rgba(255,255,255,0.07);
+  --border-pink: rgba(255,32,96,0.22);
+  --glow-pink: 0 0 30px rgba(255,32,96,0.45), 0 0 80px rgba(255,32,96,0.15);
+  --glow-gold: 0 0 30px rgba(232,184,75,0.5), 0 0 80px rgba(232,184,75,0.15);
+  --glow-purple: 0 0 30px rgba(168,85,247,0.4);
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--pink); border-radius: 2px; }
+
+/* CURSOR */
+#cur { width:10px; height:10px; background:var(--pink); border-radius:50%; position:fixed; top:0;left:0; pointer-events:none; z-index:99999; transition:transform 0.15s; box-shadow:var(--glow-pink); }
+#cur-ring { width:36px;height:36px; border:1.5px solid rgba(255,32,96,0.35); border-radius:50%; position:fixed; top:0;left:0; pointer-events:none; z-index:99998; transition:left 0.1s ease,top 0.1s ease; }
+body:has(a:hover) #cur, body:has(button:hover) #cur { transform:scale(2.2); background:rgba(255,32,96,0.5); }
+
+/* PARTICLES */
+#pcanvas { position:fixed; top:0;left:0; width:100%;height:100%; z-index:0; pointer-events:none; }
+
+/* SECTION PROGRESS */
+#progress-bar { position:fixed; left:0;top:0; width:3px; height:0%; background:linear-gradient(to bottom,var(--pink),var(--gold)); z-index:900; transition:height 0.1s; border-radius:0 0 2px 0; }
+
+/* MUSIC */
+#music-fab {
+  position:fixed; bottom:28px; right:28px; z-index:800;
+  width:52px;height:52px; border-radius:50%;
+  background:rgba(255,32,96,0.12); border:1px solid rgba(255,32,96,0.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px; cursor:none; backdrop-filter:blur(16px);
+  transition:all 0.3s; box-shadow:var(--glow-pink);
+}
+#music-fab:hover { transform:scale(1.12); background:rgba(255,32,96,0.2); }
+#music-fab.playing { animation:musicPulse 1.8s ease-in-out infinite; }
+@keyframes musicPulse { 0%,100%{box-shadow:var(--glow-pink);} 50%{box-shadow:0 0 50px rgba(255,32,96,0.7), 0 0 100px rgba(255,32,96,0.3);} }
+
+/* ACHIEVEMENT */
+.toast {
+  position:fixed; bottom:100px;right:28px; z-index:9000;
+  background:rgba(6,5,10,0.95); border:1px solid var(--gold);
+  border-radius:10px; padding:12px 20px;
+  font-family:var(--font-display); font-size:12px; color:var(--gold);
+  box-shadow:var(--glow-gold); opacity:0;
+  transform:translateY(20px) translateX(0);
+  transition:all 0.5s cubic-bezier(0.22,1,0.36,1);
+  max-width:260px;
+}
+.toast.show { opacity:1; transform:translateY(0); }
+
+/* NAV */
+nav {
+  position:fixed; top:0;left:0;right:0; z-index:700;
+  padding:0 48px; height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(6,5,10,0);
+  border-bottom:1px solid transparent;
+  transition:all 0.5s;
+}
+nav.scrolled {
+  background:rgba(6,5,10,0.85);
+  border-bottom-color:var(--border);
+  backdrop-filter:blur(24px);
+}
+.nav-logo {
+  font-family:var(--font-display); font-size:22px; font-weight:800;
+  background:linear-gradient(90deg,#fff 0%,var(--pink) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  letter-spacing:0.08em; cursor:none;
+}
+.nav-links { display:flex; gap:28px; list-style:none; align-items:center; }
+.nav-links a { font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:var(--muted); text-decoration:none; transition:color 0.3s; font-weight:500; }
+.nav-links a:hover, .nav-links a.active { color:var(--white); }
+.nav-links a.active::after { display:inline-block; content:'•'; color:var(--pink); margin-left:4px; }
+.nav-cta {
+  padding:8px 20px; background:var(--pink); border:none; border-radius:4px;
+  font-family:var(--font-display); font-size:11px; font-weight:700; letter-spacing:0.15em;
+  color:#fff; text-transform:uppercase; cursor:none; text-decoration:none;
+  transition:all 0.3s; box-shadow:0 0 20px rgba(255,32,96,0.3);
+}
+.nav-cta:hover { box-shadow:var(--glow-pink); transform:scale(1.04); }
+
+/* MOBILE MENU */
+.burger { display:none; flex-direction:column; gap:5px; cursor:none; background:none;border:none; }
+.burger span { display:block; width:24px;height:2px; background:var(--white); transition:all 0.3s; }
+#mobile-menu {
+  display:none; position:fixed;inset:0; z-index:698;
+  background:var(--black2); flex-direction:column;
+  align-items:center;justify-content:center; gap:40px;
+}
+#mobile-menu.open { display:flex; }
+#mobile-menu a { font-family:var(--font-display); font-size:32px; font-weight:700; color:var(--white); text-decoration:none; transition:color 0.3s; }
+#mobile-menu a:hover { color:var(--pink); }
+.menu-close { position:absolute;top:24px;right:28px; font-size:28px; color:var(--muted); cursor:none;background:none;border:none; }
+
+/* ===========================
+   MARQUEE
+=========================== */
+.marquee-wrap { overflow:hidden; padding:14px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); background:rgba(255,32,96,0.03); }
+.marquee-track { display:flex; gap:0; white-space:nowrap; animation:marqueeFwd 20s linear infinite; }
+.marquee-item { font-family:var(--font-display); font-size:11px; font-weight:700; letter-spacing:0.35em; text-transform:uppercase; color:var(--muted2); padding:0 40px; }
+.marquee-item span { color:var(--pink); }
+@keyframes marqueeFwd { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* SECTION BASE */
+section { position:relative; z-index:1; }
+
+/* ===========================
+   HERO
+=========================== */
+#hero {
+  min-height:100vh; display:flex;flex-direction:column;
+  align-items:center;justify-content:center; text-align:center;
+  padding:80px 24px 40px;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 100%, rgba(255,32,96,0.09) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 30% at 80% 20%, rgba(124,58,237,0.07) 0%,transparent 50%),
+    var(--black);
+}
+
+.hero-eyebrow {
+  font-size:11px; letter-spacing:0.45em; text-transform:uppercase;
+  color:var(--pink); margin-bottom:24px; opacity:0;
+  animation:fadeUp 0.8s ease 0.3s forwards;
+}
+.hero-title {
+  font-family:var(--font-display); font-weight:800;
+  font-size:clamp(52px,11vw,130px); line-height:1;
+  letter-spacing:-0.02em;
+  background:linear-gradient(135deg,#fff 0%,rgba(255,255,255,0.7) 60%,var(--pink2) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 60px rgba(255,32,96,0.2));
+  opacity:0; animation:fadeUp 1s cubic-bezier(0.22,1,0.36,1) 0.5s forwards;
+}
+.hero-role {
+  font-family:var(--font-display); font-size:clamp(14px,2.5vw,20px); font-weight:600;
+  color:rgba(255,255,255,0.5); letter-spacing:0.06em;
+  margin-top:8px; opacity:0; animation:fadeUp 0.8s ease 0.8s forwards;
+}
+.hero-desc {
+  max-width:560px; margin:28px auto 0;
+  font-size:clamp(14px,2vw,17px); line-height:1.75;
+  color:rgba(255,255,255,0.45); font-weight:300;
+  opacity:0; animation:fadeUp 0.8s ease 1s forwards;
+}
+.hero-desc strong { color:rgba(255,255,255,0.75); font-weight:500; }
+
+.hero-stats {
+  display:flex; gap:32px; justify-content:center; flex-wrap:wrap;
+  margin-top:36px; opacity:0; animation:fadeUp 0.8s ease 1.2s forwards;
+}
+.hero-stat {
+  display:flex; align-items:center; gap:8px;
+  font-size:12px; color:var(--muted);
+  letter-spacing:0.05em;
+}
+.hero-stat::before { content:'◆'; color:var(--pink); font-size:8px; }
+
+.hero-btns {
+  display:flex; gap:14px; justify-content:center; flex-wrap:wrap;
+  margin-top:44px; opacity:0; animation:fadeUp 0.8s ease 1.4s forwards;
+}
+.btn-primary {
+  padding:16px 44px; background:var(--pink); border:none; border-radius:4px;
+  font-family:var(--font-display); font-size:13px; font-weight:700;
+  letter-spacing:0.15em; text-transform:uppercase; color:#fff;
+  cursor:none; text-decoration:none;
+  transition:all 0.35s; box-shadow:0 0 30px rgba(255,32,96,0.35);
+  display:inline-flex;align-items:center;gap:8px;
+}
+.btn-primary:hover { box-shadow:var(--glow-pink); transform:translateY(-3px) scale(1.02); }
+.btn-outline {
+  padding:16px 44px; background:transparent;
+  border:1.5px solid var(--border-pink); border-radius:4px;
+  font-family:var(--font-display); font-size:13px; font-weight:700;
+  letter-spacing:0.15em; text-transform:uppercase; color:rgba(255,255,255,0.7);
+  cursor:none; text-decoration:none;
+  transition:all 0.35s; backdrop-filter:blur(8px);
+}
+.btn-outline:hover { border-color:rgba(255,32,96,0.6); color:#fff; box-shadow:var(--glow-pink); transform:translateY(-3px); }
+
+.hero-scroll {
+  position:absolute; bottom:32px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  opacity:0; animation:fadeUp 0.8s ease 2s forwards;
+}
+.hero-scroll span { font-size:9px;letter-spacing:0.4em;text-transform:uppercase;color:var(--muted2); }
+.scroll-dot { width:1px;height:48px; background:linear-gradient(to bottom,var(--pink),transparent); animation:scrollAnim 2s ease-in-out infinite; }
+@keyframes scrollAnim { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:none} }
+
+/* ===========================
+   FEATURED PROJECT
+=========================== */
+#featured {
+  padding:80px 24px 60px;
+  background:linear-gradient(180deg,var(--black) 0%,rgba(12,10,20,1) 100%);
+}
+.feat-inner {
+  max-width:1100px; margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;
+}
+@media(max-width:768px){.feat-inner{grid-template-columns:1fr;gap:36px;}}
+
+.feat-badge { font-size:10px;letter-spacing:0.45em;text-transform:uppercase;color:var(--pink);margin-bottom:16px; }
+.feat-number { font-family:var(--font-display);font-size:120px;font-weight:800;color:rgba(255,32,96,0.04);line-height:1;position:absolute;top:-20px;left:-10px;pointer-events:none; }
+.feat-title-wrap { position:relative; margin-bottom:24px; }
+.feat-title { font-family:var(--font-display);font-size:clamp(28px,5vw,48px);font-weight:800;line-height:1.1; }
+.feat-desc { font-size:15px;line-height:1.8;color:var(--muted);margin-bottom:32px; }
+.feat-chips { display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px; }
+.feat-chip { padding:6px 14px;border-radius:20px;font-size:11px;letter-spacing:0.1em;background:rgba(255,32,96,0.1);color:var(--pink2);border:1px solid rgba(255,32,96,0.2); }
+
+.feat-mockup {
+  position:relative; border-radius:20px; overflow:hidden;
+  background:linear-gradient(135deg,#1a0030,#2d0050,#0d0020);
+  aspect-ratio:16/10;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(255,32,96,0.18);
+  box-shadow:0 30px 80px rgba(255,32,96,0.12), inset 0 0 60px rgba(255,32,96,0.04);
+  cursor:none; transition:all 0.5s;
+}
+.feat-mockup:hover { transform:perspective(1000px) rotateY(-4deg) rotateX(2deg) translateY(-6px); box-shadow:0 40px 100px rgba(255,32,96,0.2); }
+.feat-screen {
+  width:90%;height:85%; border-radius:12px;
+  background:linear-gradient(135deg,rgba(255,32,96,0.08),rgba(124,58,237,0.08));
+  border:1px solid rgba(255,32,96,0.1);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  font-family:var(--font-display);
+}
+.feat-screen-emoji { font-size:48px; }
+.feat-screen-name { font-size:18px;font-weight:800;color:var(--pink);letter-spacing:0.1em; }
+.feat-screen-sub { font-size:11px;color:var(--muted2);letter-spacing:0.2em; }
+.feat-glow { position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(255,32,96,0.15),transparent 60%);pointer-events:none; }
+
+/* ===========================
+   ABOUT
+=========================== */
+#about {
+  padding:100px 24px;
+  background:radial-gradient(ellipse 70% 40% at 30% 50%,rgba(124,58,237,0.06) 0%,transparent 60%),
+             rgba(12,10,20,1);
+}
+.about-inner { max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1.2fr;gap:80px;align-items:center; }
+@media(max-width:768px){.about-inner{grid-template-columns:1fr;gap:48px;}}
+
+.about-portrait {
+  position:relative;
+  aspect-ratio:4/5; border-radius:24px; overflow:hidden;
+  background:linear-gradient(135deg,#1a0030 0%,#2d0050 50%,#0d0020 100%);
+  border:1px solid rgba(255,32,96,0.15);
+  display:flex;align-items:center;justify-content:center;
+  cursor:none; transition:all 0.5s;
+}
+.about-portrait::before {
+  content:''; position:absolute;inset:-2px; border-radius:24px;
+  background:linear-gradient(135deg,var(--pink),var(--gold),var(--purple2));
+  z-index:-1; opacity:0; transition:opacity 0.5s;
+}
+.about-portrait:hover::before { opacity:1; }
+.about-portrait:hover { transform:perspective(800px) rotateY(3deg) rotateX(-2deg); }
+.portrait-inner { font-size:100px; user-select:none; }
+.portrait-badge {
+  position:absolute;bottom:20px;left:50%;transform:translateX(-50%);
+  background:rgba(6,5,10,0.9); border:1px solid var(--border-pink);
+  padding:8px 18px; border-radius:20px; backdrop-filter:blur(12px);
+  font-size:11px;letter-spacing:0.2em;color:var(--pink2);white-space:nowrap;
+}
+
+.about-label { font-size:10px;letter-spacing:0.45em;text-transform:uppercase;color:var(--pink);margin-bottom:16px; }
+.about-heading { font-family:var(--font-display);font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.15;margin-bottom:24px; }
+.about-text { font-size:15px;line-height:1.85;color:var(--muted);margin-bottom:36px; }
+.about-text strong { color:rgba(255,255,255,0.8); font-weight:500; }
+
+.about-stats { display:grid;grid-template-columns:repeat(2,1fr);gap:14px; }
+.astat {
+  padding:18px 20px; border-radius:12px;
+  background:var(--glass2); border:1px solid var(--border);
+  backdrop-filter:blur(12px); transition:all 0.3s;
+}
+.astat:hover { border-color:var(--border-pink); transform:translateY(-3px); }
+.astat-num { font-family:var(--font-display);font-size:24px;font-weight:800;color:var(--pink); }
+.astat-label { font-size:11px;color:var(--muted2);letter-spacing:0.05em;margin-top:4px; }
+
+/* ===========================
+   SECTION DIVIDER
+=========================== */
+.divider {
+  height:1px; width:100%; max-width:800px;margin:0 auto;
+  background:linear-gradient(90deg,transparent,rgba(255,32,96,0.3),rgba(232,184,75,0.3),transparent);
+  position:relative; z-index:1;
+}
+
+/* ===========================
+   SECTION HEADER
+=========================== */
+.sh { text-align:center; margin-bottom:64px; }
+.sh-label { font-size:10px;letter-spacing:0.5em;text-transform:uppercase;color:var(--pink);margin-bottom:12px; }
+.sh-num { font-family:var(--font-display);font-size:11px;font-weight:700;color:rgba(255,255,255,0.1);letter-spacing:0.3em;margin-bottom:8px; }
+.sh-title { font-family:var(--font-display);font-size:clamp(28px,5vw,52px);font-weight:800; }
+.sh-title em { font-style:italic;color:var(--pink);font-family:'Playfair Display',serif; }
+
+/* ===========================
+   PROJECTS / WORLDS
+=========================== */
+#projects {
+  padding:100px 24px;
+  background:
+    radial-gradient(ellipse 50% 40% at 80% 50%,rgba(255,32,96,0.05) 0%,transparent 60%),
+    var(--black);
+}
+.projects-grid { max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:24px; }
+@media(max-width:900px){.projects-grid{grid-template-columns:1fr;max-width:500px;}}
+
+.proj-card {
+  border-radius:20px; overflow:hidden;
+  background:var(--glass); border:1px solid var(--border);
+  transition:all 0.5s cubic-bezier(0.22,1,0.36,1);
+  cursor:none; position:relative;
+  display:flex;flex-direction:column;
+}
+.proj-card:hover { transform:translateY(-10px) scale(1.02); }
+.proj-card.love:hover { border-color:rgba(255,32,96,0.4); box-shadow:0 30px 80px rgba(255,32,96,0.12); }
+.proj-card.event:hover { border-color:rgba(232,184,75,0.35); box-shadow:0 30px 80px rgba(232,184,75,0.1); }
+.proj-card.biz:hover { border-color:rgba(124,58,237,0.4); box-shadow:0 30px 80px rgba(124,58,237,0.12); }
+
+.proj-thumb {
+  aspect-ratio:16/10; display:flex;align-items:center;justify-content:center;
+  font-size:60px; position:relative; overflow:hidden;
+}
+.proj-card.love .proj-thumb { background:linear-gradient(135deg,#200015,#3d0030); }
+.proj-card.event .proj-thumb { background:linear-gradient(135deg,#1a1400,#352500); }
+.proj-card.biz .proj-thumb { background:linear-gradient(135deg,#0d0020,#1a0040); }
+.proj-thumb::after { content:''; position:absolute;inset:0; background:linear-gradient(to bottom,transparent 50%,rgba(6,5,10,0.8) 100%); }
+.proj-overlay {
+  position:absolute;inset:0; display:flex;align-items:center;justify-content:center;
+  background:rgba(6,5,10,0.5); opacity:0; transition:opacity 0.3s;
+  z-index:2;
+}
+.proj-card:hover .proj-overlay { opacity:1; }
+.proj-overlay-btn {
+  padding:10px 24px; background:var(--pink); border:none; border-radius:4px;
+  font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:0.15em;
+  color:#fff;text-transform:uppercase;cursor:none;
+}
+
+.proj-body { padding:24px; flex:1;display:flex;flex-direction:column; }
+.proj-tag { font-size:10px;letter-spacing:0.3em;text-transform:uppercase;margin-bottom:10px; }
+.proj-card.love .proj-tag { color:var(--pink); }
+.proj-card.event .proj-tag { color:var(--gold); }
+.proj-card.biz .proj-tag { color:var(--purple2); }
+.proj-name { font-family:var(--font-display);font-size:18px;font-weight:800;margin-bottom:8px; }
+.proj-for { font-size:12px;color:var(--muted2);margin-bottom:14px; }
+.proj-features { list-style:none;flex:1; }
+.proj-features li { font-size:12px;color:var(--muted);padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.04);display:flex;align-items:center;gap:8px; }
+.proj-features li::before { content:'→';color:var(--pink);font-size:10px; }
+.proj-card.event .proj-features li::before { color:var(--gold); }
+.proj-card.biz .proj-features li::before { color:var(--purple2); }
+
+/* ===========================
+   MINI GAME
+=========================== */
+#game {
+  padding:100px 24px;
+  background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(255,32,96,0.05) 0%,transparent 60%),
+             rgba(12,10,20,1);
+}
+.game-container { max-width:640px;margin:0 auto;text-align:center; }
+.game-arena {
+  position:relative; height:240px; border-radius:20px; margin:32px 0;
+  background:rgba(255,32,96,0.03); border:1px solid rgba(255,32,96,0.12);
+  overflow:hidden;
+}
+.heart-btn { position:absolute;background:none;border:none;font-size:36px;cursor:none;transition:all 0.2s;filter:drop-shadow(0 0 10px rgba(255,32,96,0.5)); }
+.heart-btn:hover { transform:scale(1.3) rotate(-10deg); }
+.heart-btn.collected { opacity:0.25;transform:scale(0.8); pointer-events:none; }
+.game-counter { font-family:var(--font-display);font-size:52px;font-weight:800;color:var(--pink);text-shadow:var(--glow-pink); }
+.game-hint { font-size:13px;color:var(--muted2);letter-spacing:0.08em; }
+.game-result { display:none;flex-direction:column;align-items:center;gap:20px;padding:36px;border-radius:20px;background:rgba(255,32,96,0.04);border:1px solid rgba(255,32,96,0.15); }
+.game-result.active { display:flex; }
+.game-result-title { font-family:var(--font-display);font-size:22px;font-weight:800;color:var(--white); }
+.game-result-text { font-size:14px;color:var(--muted);line-height:1.8;max-width:440px; }
+.game-result strong { color:var(--pink); }
+
+/* ===========================
+   WHY ME
+=========================== */
+#why {
+  padding:100px 24px;
+  background:
+    radial-gradient(ellipse 50% 40% at 20% 50%,rgba(232,184,75,0.04) 0%,transparent 60%),
+    var(--black);
+}
+.why-grid { max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:24px; }
+@media(max-width:768px){.why-grid{grid-template-columns:1fr;}}
+.why-card {
+  padding:36px 28px; border-radius:16px;
+  background:var(--glass); border:1px solid var(--border);
+  backdrop-filter:blur(16px); transition:all 0.4s;
+}
+.why-card:hover { border-color:rgba(232,184,75,0.25); transform:translateY(-4px); box-shadow:0 20px 60px rgba(232,184,75,0.06); }
+.why-icon { font-size:32px;margin-bottom:16px;display:block; }
+.why-title { font-family:var(--font-display);font-size:16px;font-weight:700;margin-bottom:10px; }
+.why-desc { font-size:13px;color:var(--muted);line-height:1.75; }
+
+/* ===========================
+   HOW I WORK
+=========================== */
+#process {
+  padding:100px 24px;
+  background:rgba(12,10,20,1);
+}
+.process-steps { max-width:800px;margin:0 auto;display:flex;flex-direction:column;gap:0; }
+.step {
+  display:flex;gap:32px;align-items:flex-start; padding:32px 0;
+  border-bottom:1px solid var(--border); position:relative;
+  transition:all 0.3s;
+}
+.step:last-child { border-bottom:none; }
+.step:hover .step-num { color:var(--pink); text-shadow:var(--glow-pink); }
+.step-num { font-family:var(--font-display);font-size:48px;font-weight:800;color:rgba(255,255,255,0.06);min-width:56px;line-height:1;transition:all 0.3s; }
+.step-content { flex:1; }
+.step-title { font-family:var(--font-display);font-size:18px;font-weight:700;margin-bottom:8px; }
+.step-desc { font-size:14px;color:var(--muted);line-height:1.75; }
+.step-time { display:inline-block;margin-top:8px;font-size:11px;letter-spacing:0.15em;color:var(--pink);background:rgba(255,32,96,0.08);padding:4px 12px;border-radius:20px;border:1px solid rgba(255,32,96,0.15); }
+
+/* ===========================
+   SERVICES
+=========================== */
+#services {
+  padding:100px 24px;
+  background:radial-gradient(ellipse 50% 60% at 70% 50%,rgba(124,58,237,0.06) 0%,transparent 60%),var(--black);
+}
+.services-grid { max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:20px; }
+@media(max-width:900px){.services-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:500px){.services-grid{grid-template-columns:1fr;}}
+.srv-card {
+  padding:32px 24px; border-radius:16px; text-align:center;
+  background:var(--glass); border:1px solid var(--border);
+  backdrop-filter:blur(16px); transition:all 0.4s; cursor:none;
+}
+.srv-card:hover { border-color:rgba(255,32,96,0.25); transform:translateY(-4px); box-shadow:0 20px 50px rgba(255,32,96,0.07); }
+.srv-icon { font-size:36px;margin-bottom:16px;display:block; }
+.srv-name { font-family:var(--font-display);font-size:14px;font-weight:700;margin-bottom:10px; }
+.srv-desc { font-size:12px;color:var(--muted);line-height:1.75; }
+
+/* ===========================
+   PRICING
+=========================== */
+#pricing {
+  padding:100px 24px;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 50%,rgba(232,184,75,0.04) 0%,transparent 60%),
+    rgba(12,10,20,1);
+}
+.pricing-grid { max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:24px; }
+@media(max-width:768px){.pricing-grid{grid-template-columns:1fr;max-width:400px;}}
+.price-card {
+  border-radius:20px; overflow:hidden;
+  background:var(--glass); border:1px solid var(--border);
+  transition:all 0.4s; cursor:none; position:relative;
+  display:flex;flex-direction:column;
+}
+.price-card.featured { border-color:rgba(255,32,96,0.3); background:rgba(255,32,96,0.04); }
+.price-card:hover { transform:translateY(-8px); box-shadow:0 24px 60px rgba(255,32,96,0.1); border-color:rgba(255,32,96,0.3); }
+.price-badge { background:var(--pink);color:#fff;font-family:var(--font-display);font-size:9px;font-weight:700;letter-spacing:0.2em;text-align:center;padding:7px;text-transform:uppercase;display:none; }
+.price-card.featured .price-badge { display:block; }
+.price-body { padding:32px 28px;flex:1;display:flex;flex-direction:column; }
+.price-tier { font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--muted2);margin-bottom:12px; }
+.price-for { font-size:12px;color:var(--muted);margin-bottom:20px;font-style:italic; }
+.price-amount { font-family:var(--font-display);font-size:clamp(24px,4vw,38px);font-weight:800;line-height:1;margin-bottom:2px; }
+.price-card:nth-child(1) .price-amount { color:rgba(255,255,255,0.7); }
+.price-card:nth-child(2) .price-amount { color:var(--pink); text-shadow:0 0 30px rgba(255,32,96,0.4); }
+.price-card:nth-child(3) .price-amount { color:var(--gold); text-shadow:0 0 30px rgba(232,184,75,0.4); }
+.price-alt { font-size:11px;color:var(--muted2);margin-bottom:6px; }
+.price-time { font-size:11px;color:var(--pink);background:rgba(255,32,96,0.08);display:inline-block;padding:3px 10px;border-radius:20px;border:1px solid rgba(255,32,96,0.15);margin-bottom:24px; }
+.price-features { list-style:none;font-size:12px;color:var(--muted);flex:1; }
+.price-features li { padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04);display:flex;align-items:center;gap:8px; }
+.price-features li::before { content:'✓';color:var(--pink);font-size:11px; }
+.price-cta {
+  margin:24px 28px 28px; padding:12px;text-align:center;
+  background:rgba(255,32,96,0.08);border:1px solid rgba(255,32,96,0.2);
+  border-radius:8px;font-family:var(--font-display);font-size:11px;font-weight:700;
+  letter-spacing:0.15em;text-transform:uppercase;color:var(--pink);cursor:none;
+  transition:all 0.3s;
+}
+.price-cta:hover { background:var(--pink);color:#fff; }
+.price-card.featured .price-cta { background:var(--pink);color:#fff; }
+.price-card.featured .price-cta:hover { box-shadow:var(--glow-pink); }
+
+/* ===========================
+   CONTACT
+=========================== */
+#contact {
+  padding:120px 24px;
+  text-align:center;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 80%,rgba(255,32,96,0.1) 0%,transparent 60%),
+    var(--black);
+}
+.contact-heading {
+  font-family:var(--font-display);font-size:clamp(36px,8vw,90px);font-weight:800;
+  line-height:1; letter-spacing:-0.02em;
+  background:linear-gradient(135deg,#fff 30%,var(--pink) 65%,var(--gold) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 60px rgba(255,32,96,0.25));
+  margin-bottom:16px;
+}
+.contact-sub { font-size:15px;color:var(--muted);max-width:480px;margin:0 auto 16px;line-height:1.75; }
+.contact-quick { font-size:12px;color:var(--muted2);margin-bottom:52px;letter-spacing:0.1em; }
+.contact-quick span { color:var(--pink); }
+.contact-row { display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:60px; }
+
+.btn-wa { padding:18px 40px;background:linear-gradient(135deg,#25D366,#128C7E);border:none;border-radius:6px;font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:0.1em;color:#fff;cursor:none;text-decoration:none;transition:all 0.35s;display:inline-flex;align-items:center;gap:10px; }
+.btn-wa:hover { transform:translateY(-3px);box-shadow:0 0 30px rgba(37,211,102,0.4); }
+.btn-tg { padding:18px 40px;background:linear-gradient(135deg,#229ED9,#1a7db8);border:none;border-radius:6px;font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:0.1em;color:#fff;cursor:none;text-decoration:none;transition:all 0.35s;display:inline-flex;align-items:center;gap:10px; }
+.btn-tg:hover { transform:translateY(-3px);box-shadow:0 0 30px rgba(34,158,217,0.4); }
+.btn-copy { padding:18px 28px;background:transparent;border:1.5px solid var(--border);border-radius:6px;font-family:var(--font-display);font-size:12px;font-weight:700;color:var(--muted);cursor:none;transition:all 0.3s;letter-spacing:0.08em; }
+.btn-copy:hover { border-color:var(--border-pink);color:var(--white); }
+
+/* MINI FORM */
+.contact-form {
+  max-width:480px;margin:0 auto;
+  background:var(--glass2);border:1px solid var(--border);
+  border-radius:20px;padding:36px 32px;text-align:left;
+}
+.form-title { font-family:var(--font-display);font-size:16px;font-weight:700;margin-bottom:24px;text-align:center; }
+.form-field { margin-bottom:16px; }
+.form-field label { display:block;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted2);margin-bottom:8px; }
+.form-field input, .form-field select {
+  width:100%;padding:12px 16px;
+  background:rgba(255,255,255,0.04);border:1px solid var(--border);
+  border-radius:8px;color:var(--white);font-family:var(--font-body);font-size:14px;
+  outline:none;transition:border-color 0.3s;cursor:none;
+  -webkit-appearance:none;appearance:none;
+}
+.form-field input:focus,.form-field select:focus { border-color:rgba(255,32,96,0.4); }
+.form-field select option { background:var(--black2); }
+.form-submit {
+  width:100%;padding:14px;background:var(--pink);border:none;border-radius:8px;
+  font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:0.15em;
+  color:#fff;text-transform:uppercase;cursor:none;transition:all 0.3s;margin-top:8px;
+}
+.form-submit:hover { box-shadow:var(--glow-pink); }
+
+/* FOOTER */
+footer {
+  padding:40px 48px; border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;
+}
+.footer-logo { font-family:var(--font-display);font-size:18px;font-weight:800;color:rgba(255,255,255,0.2); }
+.footer-copy { font-size:12px;color:var(--muted2);letter-spacing:0.08em; }
+.footer-copy span { color:var(--pink); }
+
+/* ANIMATE ON SCROLL */
+[data-fade] { opacity:0;transform:translateY(28px);transition:opacity 0.7s ease,transform 0.7s ease; }
+[data-fade].in { opacity:1;transform:none; }
+[data-fade="left"] { transform:translateX(-28px); }
+[data-fade="left"].in { transform:none; }
+[data-fade="right"] { transform:translateX(28px); }
+[data-fade="right"].in { transform:none; }
+[data-delay="1"] { transition-delay:0.1s; }
+[data-delay="2"] { transition-delay:0.2s; }
+[data-delay="3"] { transition-delay:0.3s; }
+[data-delay="4"] { transition-delay:0.4s; }
+[data-delay="5"] { transition-delay:0.5s; }
+
+/* CLICK PARTICLE */
+.cp { position:fixed;pointer-events:none;z-index:9999;font-size:16px;animation:cpAnim 0.7s ease forwards; }
+@keyframes cpAnim { from{opacity:1;transform:translateY(0)scale(1)} to{opacity:0;transform:translateY(-50px)scale(0.4)} }
+
+/* MOUSE LIGHT */
+.mouse-light { position:fixed;pointer-events:none;z-index:2;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(255,32,96,0.03) 0%,transparent 70%);transform:translate(-50%,-50%);transition:left 0.15s ease,top 0.15s ease; }
+
+@media(max-width:768px){
+  nav { padding:0 20px; }
+  .nav-links { display:none; }
+  .burger { display:flex; }
+  footer { flex-direction:column;text-align:center; }
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cur"></div>
+<div id="cur-ring"></div>
+<div class="mouse-light" id="mlight"></div>
+
+<!-- PARTICLES -->
+<canvas id="pcanvas"></canvas>
+
+<!-- SCROLL PROGRESS -->
+<div id="progress-bar"></div>
+
+<!-- ACHIEVEMENT TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MUSIC FAB -->
+<button id="music-fab" title="Фоновая музыка (Weightless)">🎵</button>
+
+<!-- HIDDEN AUDIO - Weightless by Marconi Union via YouTube iframe API fallback -->
+<audio id="bgm" loop preload="none" style="display:none">
+  <!-- User should place Marconi_Union_-_Weightless_73301301.mp3 in same folder -->
+  <source src="Marconi_Union_-_Weightless_73301301.mp3" type="audio/mpeg">
+</audio>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">DIAS</div>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="#about" data-section="about">Обо мне</a></li>
+    <li><a href="#projects" data-section="projects">Проекты</a></li>
+    <li><a href="#services" data-section="services">Услуги</a></li>
+    <li><a href="#pricing" data-section="pricing">Цены</a></li>
+    <li><a href="#contact" class="nav-cta">Заказать</a></li>
+  </ul>
+  <button class="burger" id="burger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div id="mobile-menu">
+  <button class="menu-close" onclick="toggleMenu()">✕</button>
+  <a href="#about" onclick="toggleMenu()">Обо мне</a>
+  <a href="#projects" onclick="toggleMenu()">Проекты</a>
+  <a href="#services" onclick="toggleMenu()">Услуги</a>
+  <a href="#pricing" onclick="toggleMenu()">Цены</a>
+  <a href="#contact" onclick="toggleMenu()" style="color:var(--pink)">Заказать сайт</a>
+</div>
+
+<!-- ===========================
+     HERO
+=========================== -->
+<section id="hero">
+  <div class="hero-eyebrow">Казахстан · Веб-дизайн & Интерактив</div>
+  <h1 class="hero-title">DIAS</h1>
+  <div class="hero-role">Web Designer & Interactive Creator</div>
+  <p class="hero-desc">Делаю сайты, которые выглядят <strong>дорого</strong>, запоминаются и вызывают <strong>эмоции</strong>. Не шаблонный дизайн — а живой цифровой опыт.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">18 лет</div>
+    <div class="hero-stat">5+ лет опыта</div>
+    <div class="hero-stat">Сайты-подарки</div>
+    <div class="hero-stat">Лендинги</div>
+    <div class="hero-stat">Интерактивы</div>
+  </div>
+  <div class="hero-btns">
+    <a href="#projects" class="btn-primary">▶ Смотреть проекты</a>
+    <a href="#contact" class="btn-outline">Заказать сайт</a>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-dot"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Interactive Websites</span>
+    <span class="marquee-item"><span>✦</span></span>
+    <span class="marquee-item">Premium Design</span>
+    <span class="marquee-item"><span>✦</span></span>
+    <span class="marquee-item">Digital Emotions</span>
+    <span class="marquee-item"><span>✦</span></span>
+    <span class="marquee-item">UI / UX</span>
+    <span class="marquee-item"><span>✦</span></span>
+    <span class="marquee-item">Gift Websites</span>
+    <span class="marquee-item"><span>✦</span></span>
+    <span class="marquee-item">Animation Magic</span>
+    <span class="marquee-item"><span>✦</span></span>
+    <span class="marquee-item">5+ Years Experience</span>
+    <span class="marquee-item"><span>✦</span></span>
+    <!-- duplicate for loop -->
+    <span class="marquee-item">Interactive Websites</span>
+    <span class="marquee-item"><span>✦</span></span>
+    <span class="marquee-item">Premium Design</span>
+    <span class="marquee-item"><span>✦</span></span>
+    <span class="marquee-item">Digital Emotions</span>
+    <span class="marquee-item"><span>✦</span></span>
+    <span class="marquee-item">UI / UX</span>
+    <span class="marquee-item"><span>✦</span></span>
+    <span class="marquee-item">Gift Websites</span>
+    <span class="marquee-item"><span>✦</span></span>
+    <span class="marquee-item">Animation Magic</span>
+    <span class="marquee-item"><span>✦</span></span>
+    <span class="marquee-item">5+ Years Experience</span>
+    <span class="marquee-item"><span>✦</span></span>
+  </div>
+</div>
+
+<!-- ===========================
+     FEATURED PROJECT
+=========================== -->
+<section id="featured">
+  <div class="feat-inner">
+    <div data-fade="left">
+      <div class="feat-badge">01 / Featured Project</div>
+      <div class="feat-title-wrap">
+        <div class="feat-number">01</div>
+        <h2 class="feat-title">Kazyna<br><span style="color:var(--pink)">Pink Empire</span></h2>
+      </div>
+      <p class="feat-desc">Романтический интерактивный сайт-подарок с мини-играми, атмосферным сюжетом и кинематографическими анимациями. Создан как цифровое признание в любви.</p>
+      <div class="feat-chips">
+        <span class="feat-chip">Мини-игры</span>
+        <span class="feat-chip">Кинематографика</span>
+        <span class="feat-chip">Анимации</span>
+        <span class="feat-chip">Сюжет</span>
+      </div>
+      <a href="kazyna_pink_empire_v15.html" class="btn-primary" target="_blank">Открыть проект →</a>
+    </div>
+    <div data-fade="right">
+      <div class="feat-mockup">
+        <div class="feat-screen">
+          <div class="feat-screen-emoji">💖</div>
+          <div class="feat-screen-name">KAZYNA</div>
+          <div class="feat-screen-sub">PINK EMPIRE</div>
+        </div>
+        <div class="feat-glow"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===========================
+     ABOUT
+=========================== -->
+<section id="about">
+  <div class="about-inner" style="max-width:1100px;margin:0 auto;">
+    <div data-fade="left">
+      <div class="about-portrait">
+        <div class="portrait-inner">🧑‍💻</div>
+        <div class="portrait-badge">✦ Available for work</div>
+      </div>
+    </div>
+    <div data-fade="right">
+      <div class="sh-num">02 / About</div>
+      <div class="about-label">Кто я</div>
+      <h2 class="about-heading">Меня зовут <span style="color:var(--pink)">Диас</span></h2>
+      <p class="about-text">
+        Я создаю сайты уже более <strong>5 лет</strong>. Мне нравится делать не просто страницы, а <strong>digital experience</strong> — сайты которые удивляют, вовлекают и запоминаются.<br><br>
+        Я особенно силён в <strong>сайтах-подарках</strong>, интерактивных проектах и стильных лендингах. Каждый мой проект — это отдельная история с характером и эмоцией.
+      </p>
+      <div class="about-stats">
+        <div class="astat" data-delay="1">
+          <div class="astat-num">5+</div>
+          <div class="astat-label">лет практики</div>
+        </div>
+        <div class="astat" data-delay="2">
+          <div class="astat-num">★</div>
+          <div class="astat-label">Уникальный визуал</div>
+        </div>
+        <div class="astat" data-delay="3">
+          <div class="astat-num">⚡</div>
+          <div class="astat-label">Интерактив & анимации</div>
+        </div>
+        <div class="astat" data-delay="4">
+          <div class="astat-num">📱</div>
+          <div class="astat-label">Адаптивный дизайн</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===========================
+     PROJECTS
+=========================== -->
+<section id="projects">
+  <div class="sh" data-fade>
+    <div class="sh-num">03 / Projects</div>
+    <div class="sh-label">Мои работы</div>
+    <h2 class="sh-title">Выбери <em>мир</em></h2>
+  </div>
+  <div class="projects-grid">
+
+    <div class="proj-card love" data-fade data-delay="1">
+      <div class="proj-thumb">
+        💖
+        <div class="proj-overlay">
+          <div class="proj-overlay-btn" onclick="window.open('kazyna_pink_empire_v15.html','_blank')">Открыть кейс ↗</div>
+        </div>
+      </div>
+      <div class="proj-body">
+        <div class="proj-tag">💖 Мир Любви</div>
+        <div class="proj-name">Kazyna Pink Empire</div>
+        <div class="proj-for">Сайт-подарок · Романтика</div>
+        <ul class="proj-features">
+          <li>Интерактивные мини-игры</li>
+          <li>Атмосферный сюжет</li>
+          <li>Кинематографические анимации</li>
+          <li>Персональные послания</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="proj-card event" data-fade data-delay="2">
+      <div class="proj-thumb">
+        🎉
+        <div class="proj-overlay">
+          <div class="proj-overlay-btn" onclick="window.open('https://dustyyy2009.github.io/Stem-925-1','_blank')" style="background:var(--gold);color:#000">Открыть кейс ↗</div>
+        </div>
+      </div>
+      <div class="proj-body">
+        <div class="proj-tag">🎉 Мир Событий</div>
+        <div class="proj-name">8 March Invite</div>
+        <div class="proj-for">Приглашение · Праздник</div>
+        <ul class="proj-features">
+          <li>Золото & лепестки</li>
+          <li>Модальные окна</li>
+          <li>Фоновая музыка</li>
+          <li>Плавные переходы</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="proj-card biz" data-fade data-delay="3">
+      <div class="proj-thumb">
+        💼
+        <div class="proj-overlay">
+          <div class="proj-overlay-btn" onclick="window.open('DEMONAI1.HTML','_blank')" style="background:var(--purple2)">Открыть кейс ↗</div>
+        </div>
+      </div>
+      <div class="proj-body">
+        <div class="proj-tag">💼 Мир Бизнеса</div>
+        <div class="proj-name">DEMONIA</div>
+        <div class="proj-for">Лендинг · Игровой магазин</div>
+        <ul class="proj-features">
+          <li>Каталог товаров</li>
+          <li>Выбор и корзина</li>
+          <li>Тёмный премиум стиль</li>
+          <li>Продающий дизайн</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===========================
+     MINI GAME
+=========================== -->
+<section id="game">
+  <div class="game-container">
+    <div class="sh" data-fade>
+      <div class="sh-num">04 / Interactive</div>
+      <div class="sh-label">Попробуй мой опыт</div>
+      <h2 class="sh-title">Собери <em>сердца</em></h2>
+    </div>
+
+    <div id="game-play">
+      <div class="game-counter" id="gcounter">0 / 3</div>
+      <div class="game-hint">Нажми на все 3 сердца ✦</div>
+      <div class="game-arena" id="garena"></div>
+    </div>
+
+    <div class="game-result" id="game-result">
+      <div style="font-size:56px">🎮</div>
+      <div class="game-result-title">Вот что я создаю!</div>
+      <p class="game-result-text">
+        Ты только что попробовал мини-интерактив.<br>
+        Я могу встроить такие механики в <strong>твой сайт</strong> — для подарка, бренда или бизнеса.<br><br>
+        Каждый клик, каждая анимация — это эмоция.
+      </p>
+      <a href="#contact" class="btn-primary">Хочу такой сайт →</a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===========================
+     WHY ME
+=========================== -->
+<section id="why">
+  <div class="sh" data-fade>
+    <div class="sh-num">05 / Trust</div>
+    <div class="sh-label">Почему мне доверяют</div>
+    <h2 class="sh-title">Мои <em>принципы</em></h2>
+  </div>
+  <div class="why-grid">
+    <div class="why-card" data-fade data-delay="1">
+      <span class="why-icon">✦</span>
+      <div class="why-title">Индивидуальный дизайн</div>
+      <p class="why-desc">Никаких шаблонов. Каждый проект создаётся с нуля под тебя и твою аудиторию.</p>
+    </div>
+    <div class="why-card" data-fade data-delay="2">
+      <span class="why-icon">📱</span>
+      <div class="why-title">Адаптив везде</div>
+      <p class="why-desc">Телефон, планшет, ПК — сайт выглядит идеально на любом экране.</p>
+    </div>
+    <div class="why-card" data-fade data-delay="3">
+      <span class="why-icon">⚡</span>
+      <div class="why-title">Быстрый ответ</div>
+      <p class="why-desc">Отвечаю почти всегда. Ты не будешь ждать неделю — работаем быстро.</p>
+    </div>
+    <div class="why-card" data-fade data-delay="4">
+      <span class="why-icon">🔄</span>
+      <div class="why-title">Доработки включены</div>
+      <p class="why-desc">Правки по проекту входят в стоимость. Ты получаешь именно то, что хочешь.</p>
+    </div>
+    <div class="why-card" data-fade data-delay="5">
+      <span class="why-icon">🎨</span>
+      <div class="why-title">Без скуки</div>
+      <p class="why-desc">Забудь про унылый дизайн. Каждый сайт — это вау-эффект с первой секунды.</p>
+    </div>
+    <div class="why-card" data-fade data-delay="3">
+      <span class="why-icon">🏆</span>
+      <div class="why-title">5+ лет опыта</div>
+      <p class="why-desc">Молодой, но с реальным опытом. Знаю что работает, а что нет.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===========================
+     PROCESS
+=========================== -->
+<section id="process">
+  <div class="sh" data-fade>
+    <div class="sh-num">06 / Process</div>
+    <div class="sh-label">Как я работаю</div>
+    <h2 class="sh-title">5 <em>шагов</em></h2>
+  </div>
+  <div class="process-steps" style="max-width:700px;margin:0 auto;">
+    <div class="step" data-fade>
+      <div class="step-num">01</div>
+      <div class="step-content">
+        <div class="step-title">Ты пишешь мне</div>
+        <p class="step-desc">Напишите в Telegram или WhatsApp — просто с идеей или с вопросом. Никакого сложного брифа.</p>
+        <span class="step-time">Сразу</span>
+      </div>
+    </div>
+    <div class="step" data-fade>
+      <div class="step-num">02</div>
+      <div class="step-content">
+        <div class="step-title">Обсуждаем идею</div>
+        <p class="step-desc">Разбираем цель, стиль, контент. Я предлагаю концепцию и направление.</p>
+        <span class="step-time">1–2 часа</span>
+      </div>
+    </div>
+    <div class="step" data-fade>
+      <div class="step-num">03</div>
+      <div class="step-content">
+        <div class="step-title">Собираю стиль и структуру</div>
+        <p class="step-desc">Подбираю цвета, шрифты, анимации. Ты видишь концепт и одобряешь направление.</p>
+        <span class="step-time">3–12 часов</span>
+      </div>
+    </div>
+    <div class="step" data-fade>
+      <div class="step-num">04</div>
+      <div class="step-content">
+        <div class="step-title">Создаю сайт</div>
+        <p class="step-desc">Кодирую, анимирую, тестирую на всех устройствах. Добавляю интерактивность.</p>
+        <span class="step-time">1–3 дня</span>
+      </div>
+    </div>
+    <div class="step" data-fade>
+      <div class="step-num">05</div>
+      <div class="step-content">
+        <div class="step-title">Отправляю результат</div>
+        <p class="step-desc">Передаю готовый сайт, помогаю с публикацией. Поддержка по доработкам.</p>
+        <span class="step-time">Готово!</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===========================
+     SERVICES
+=========================== -->
+<section id="services">
+  <div class="sh" data-fade>
+    <div class="sh-num">07 / Services</div>
+    <div class="sh-label">Что я делаю</div>
+    <h2 class="sh-title">Мои <em>услуги</em></h2>
+  </div>
+  <div class="services-grid">
+    <div class="srv-card" data-fade data-delay="1">
+      <span class="srv-icon">💖</span>
+      <div class="srv-name">Сайты-подарки</div>
+      <p class="srv-desc">Романтические страницы с эффектами, анимациями и личными посланиями</p>
+    </div>
+    <div class="srv-card" data-fade data-delay="2">
+      <span class="srv-icon">🎮</span>
+      <div class="srv-name">Интерактивные</div>
+      <p class="srv-desc">Мини-игры, квесты и уникальные интерактивы прямо на сайте</p>
+    </div>
+    <div class="srv-card" data-fade data-delay="3">
+      <span class="srv-icon">✨</span>
+      <div class="srv-name">С анимациями</div>
+      <p class="srv-desc">Частицы, плавные переходы, параллакс — эффекты которые впечатляют</p>
+    </div>
+    <div class="srv-card" data-fade data-delay="4">
+      <span class="srv-icon">💼</span>
+      <div class="srv-name">Бизнес-лендинги</div>
+      <p class="srv-desc">Продающие страницы для роста бизнеса с чётким UX и CTA</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===========================
+     PRICING
+=========================== -->
+<section id="pricing">
+  <div class="sh" data-fade>
+    <div class="sh-num">08 / Pricing</div>
+    <div class="sh-label">Прозрачные цены</div>
+    <h2 class="sh-title">Выбери <em>план</em></h2>
+  </div>
+  <div class="pricing-grid">
+
+    <div class="price-card" data-fade data-delay="1">
+      <div class="price-body">
+        <div class="price-tier">Basic</div>
+        <div class="price-for">Для визиток и простых лендингов</div>
+        <div class="price-amount">3 000 ₸</div>
+        <div class="price-alt">≈ 500 ₽ · $7 · €5</div>
+        <div class="price-time">⏱ от 3 часов</div>
+        <ul class="price-features">
+          <li>1 страница</li>
+          <li>Базовый дизайн</li>
+          <li>Адаптив (моб + ПК)</li>
+          <li>Кнопки связи</li>
+          <li>1 правка</li>
+        </ul>
+      </div>
+      <div class="price-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Выбрать Basic</div>
+    </div>
+
+    <div class="price-card featured" data-fade data-delay="2">
+      <div class="price-badge">⭐ Популярный</div>
+      <div class="price-body">
+        <div class="price-tier">Pro</div>
+        <div class="price-for">Для стильных сайтов с анимацией</div>
+        <div class="price-amount">10 000 ₸</div>
+        <div class="price-alt">≈ 1 500 ₽ · $20 · €15</div>
+        <div class="price-time">⏱ 1–3 дня</div>
+        <ul class="price-features">
+          <li>До 5 разделов</li>
+          <li>Анимации & эффекты</li>
+          <li>Адаптив + оптимизация</li>
+          <li>Частицы / интерактив</li>
+          <li>Кнопки WA/TG</li>
+          <li>3 правки</li>
+        </ul>
+      </div>
+      <div class="price-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Выбрать Pro</div>
+    </div>
+
+    <div class="price-card" data-fade data-delay="3">
+      <div class="price-body">
+        <div class="price-tier">Premium</div>
+        <div class="price-for">Для уникальных digital experience</div>
+        <div class="price-amount">30 000+ ₸</div>
+        <div class="price-alt">Обсуждается индивидуально</div>
+        <div class="price-time">⏱ По договорённости</div>
+        <ul class="price-features">
+          <li>Полный проект с нуля</li>
+          <li>Мини-игры & квесты</li>
+          <li>Уникальная концепция</li>
+          <li>Полная анимация</li>
+          <li>Публикация + поддержка</li>
+          <li>Безлимит правок</li>
+        </ul>
+      </div>
+      <div class="price-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Обсудить Premium</div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===========================
+     CONTACT
+=========================== -->
+<section id="contact">
+  <h2 class="contact-heading" data-fade>LET'S CREATE<br>YOUR SITE</h2>
+  <p class="contact-sub" data-fade>Твой сайт будет следующим шедевром. Напиши — обсудим идею бесплатно.</p>
+  <div class="contact-quick" data-fade>Отвечаю быстро <span>✦</span> Можно написать просто с идеей</div>
+
+  <div class="contact-row" data-fade>
+    <a href="https://wa.me/77772488856" class="btn-wa" target="_blank">
+      <span>📱</span> WhatsApp
+    </a>
+    <a href="https://t.me/DuStYYY9" class="btn-tg" target="_blank">
+      <span>✈️</span> Telegram
+    </a>
+    <button class="btn-copy" id="copy-btn" onclick="copyTelegram()">Скопировать @DuStYYY9</button>
+  </div>
+
+  <div class="contact-form" data-fade>
+    <div class="form-title">✦ Оставь заявку</div>
+    <div class="form-field">
+      <label>Твоё имя</label>
+      <input type="text" id="f-name" placeholder="Диас, Айгерим...">
+    </div>
+    <div class="form-field">
+      <label>Тип сайта</label>
+      <select id="f-type">
+        <option value="">Выбери тип</option>
+        <option>Сайт-подарок 💖</option>
+        <option>Приглашение 🎉</option>
+        <option>Бизнес-лендинг 💼</option>
+        <option>Интерактивный сайт 🎮</option>
+        <option>Другое</option>
+      </select>
+    </div>
+    <div class="form-field">
+      <label>Бюджет</label>
+      <select id="f-budget">
+        <option value="">Примерный бюджет</option>
+        <option>Basic — от 3 000 ₸</option>
+        <option>Pro — от 10 000 ₸</option>
+        <option>Premium — от 30 000 ₸</option>
+        <option>Обсудим</option>
+      </select>
+    </div>
+    <button class="form-submit" onclick="sendForm()">Отправить в Telegram →</button>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">DIAS</div>
+  <div class="footer-copy">© 2026 <span>DIAS</span> — Digital Experience Creator · Казахстан</div>
+  <div class="footer-copy" style="font-size:11px;color:rgba(255,255,255,0.1);">Made with ♥ & code</div>
+</footer>
+
+<script>
+// ==================
+// CURSOR
+// ==================
+const cur = document.getElementById('cur');
+const curRing = document.getElementById('cur-ring');
+const mlight = document.getElementById('mlight');
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cur.style.left=(mx-5)+'px'; cur.style.top=(my-5)+'px';
+  curRing.style.left=(mx-18)+'px'; curRing.style.top=(my-18)+'px';
+  mlight.style.left=mx+'px'; mlight.style.top=my+'px';
+});
+document.addEventListener('mousedown',()=>cur.style.transform='scale(0.6)');
+document.addEventListener('mouseup',()=>cur.style.transform='scale(1)');
+
+// ==================
+// PARTICLES
+// ==================
+const pc=document.getElementById('pcanvas'), ctx=pc.getContext('2d');
+let W,H,pts=[];
+function resize(){W=pc.width=innerWidth;H=pc.height=innerHeight;}
+resize(); window.addEventListener('resize',resize);
+function mkPt(){return{x:Math.random()*W,y:Math.random()*H+H,s:Math.random()*1.2+0.2,vy:-(Math.random()*0.35+0.08),vx:(Math.random()-0.5)*0.15,o:Math.random()*0.5+0.05,c:Math.random()>0.65?'#ff2060':Math.random()>0.5?'#e8b84b':'#ffffff'};}
+for(let i=0;i<80;i++){let p=mkPt();p.y=Math.random()*H;}
+(function loop(){
+  ctx.clearRect(0,0,W,H);
+  if(pts.length<80)pts.push(mkPt());
+  pts=pts.filter(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.o-=0.0006;
+    if(p.o<=0||p.y<-10)return false;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,Math.PI*2);
+    ctx.fillStyle=p.c;ctx.globalAlpha=p.o;ctx.fill();
+    return true;
+  });
+  ctx.globalAlpha=1;
+  requestAnimationFrame(loop);
+})();
+
+// ==================
+// SCROLL EFFECTS
+// ==================
+const progressBar=document.getElementById('progress-bar');
+const navEl=document.getElementById('nav');
+const sections=document.querySelectorAll('section[id]');
+const navLinks=document.querySelectorAll('.nav-links a[data-section]');
+
+window.addEventListener('scroll',()=>{
+  const s=window.scrollY,h=document.body.scrollHeight-innerHeight;
+  progressBar.style.height=(s/h*100)+'%';
+  navEl.classList.toggle('scrolled',s>80);
+  // active nav
+  let current='';
+  sections.forEach(sec=>{
+    if(s>=sec.offsetTop-120)current=sec.id;
+  });
+  navLinks.forEach(a=>{a.classList.toggle('active',a.dataset.section===current);});
+});
+
+// ==================
+// INTERSECTION OBSERVER
+// ==================
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});
+},{threshold:0.12});
+document.querySelectorAll('[data-fade]').forEach(el=>io.observe(el));
+
+// ==================
+// MUSIC
+// ==================
+const bgm=document.getElementById('bgm');
+const mfab=document.getElementById('music-fab');
+let playing=false;
+bgm.volume=0.18;
+mfab.addEventListener('click',()=>{
+  if(playing){bgm.pause();mfab.textContent='🎵';mfab.classList.remove('playing');playing=false;}
+  else{
+    bgm.play().then(()=>{mfab.textContent='🔊';mfab.classList.add('playing');playing=true;})
+    .catch(()=>showToast('⚠️ Добавь MP3 файл рядом с HTML'));
+  }
+});
+
+// ==================
+// TOAST
+// ==================
+const toastEl=document.getElementById('toast');
+let toastTimer;
+const shown={};
+function showToast(txt,once=false){
+  if(once&&shown[txt])return; shown[txt]=true;
+  toastEl.textContent=txt; toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toastEl.classList.remove('show'),3500);
+}
+
+// ==================
+// CLICK PARTICLES
+// ==================
+const em=['✨','💫','⭐','🌸','💖','✦','◆'];
+document.addEventListener('click',e=>{
+  const d=document.createElement('div');
+  d.className='cp'; d.textContent=em[Math.floor(Math.random()*em.length)];
+  d.style.cssText=`left:${e.clientX}px;top:${e.clientY}px`;
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),700);
+});
+
+// ==================
+// MOBILE MENU
+// ==================
+function toggleMenu(){
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+
+// ==================
+// MINI GAME
+// ==================
+let collected=0;
+const garena=document.getElementById('garena');
+const gcounter=document.getElementById('gcounter');
+const positions=[{l:'15%',t:'18%'},{l:'52%',t:'52%'},{l:'72%',t:'12%'}];
+
+function initGame(){
+  garena.innerHTML=''; collected=0; gcounter.textContent='0 / 3';
+  positions.forEach((p,i)=>{
+    const b=document.createElement('button');
+    b.className='heart-btn'; b.textContent='💖';
+    b.style.left=p.l; b.style.top=p.t;
+    b.style.animationDelay=(i*0.9)+'s';
+    b.style.cssText+=`;left:${p.l};top:${p.t};animation-delay:${i*0.9}s;`;
+    b.style.position='absolute';
+    b.addEventListener('click',()=>{
+      if(b.classList.contains('collected'))return;
+      b.classList.add('collected'); b.textContent='✨';
+      collected++;
+      gcounter.textContent=collected+' / 3';
+      if(collected===3){
+        setTimeout(()=>{
+          document.getElementById('game-play').style.display='none';
+          document.getElementById('game-result').classList.add('active');
+          showToast('🎮 Все сердца собраны! Ачивка!',true);
+        },500);
+      }
+    });
+    garena.appendChild(b);
+  });
+}
+
+const gameObs=new IntersectionObserver(e=>{
+  if(e[0].isIntersecting){initGame();gameObs.disconnect();}
+},{threshold:0.3});
+gameObs.observe(document.getElementById('game'));
+
+// ==================
+// COPY TELEGRAM
+// ==================
+function copyTelegram(){
+  navigator.clipboard.writeText('@DuStYYY9').then(()=>{
+    document.getElementById('copy-btn').textContent='✓ Скопировано!';
+    setTimeout(()=>document.getElementById('copy-btn').textContent='Скопировать @DuStYYY9',2000);
+    showToast('✓ Telegram скопирован!');
+  });
+}
+
+// ==================
+// FORM SEND
+// ==================
+function sendForm(){
+  const name=document.getElementById('f-name').value||'Не указано';
+  const type=document.getElementById('f-type').value||'Не указано';
+  const budget=document.getElementById('f-budget').value||'Не указано';
+  const msg=encodeURIComponent(`Привет, Диас!\n\nИмя: ${name}\nТип сайта: ${type}\nБюджет: ${budget}\n\nЖду ответа!`);
+  window.open(`https://t.me/DuStYYY9?text=${msg}`,'_blank');
+  showToast('✓ Открываю Telegram!');
+}
+
+// ==================
+// ACHIEVEMENTS
+// ==================
+let logoClicks=0;
+document.querySelector('.nav-logo').addEventListener('click',()=>{
+  logoClicks++;
+  if(logoClicks===3){showToast('🤫 Секрет! Ты нашёл пасхалку!',true);logoClicks=0;}
+});
+
+document.querySelectorAll('.proj-card').forEach(c=>c.addEventListener('click',()=>showToast('🌍 Мир открыт!',false)));
+
+// section achievements
+const sectionAchievements={'about':'👀 Ты узнал обо мне!','game':'🎮 Игрок активирован!','pricing':'💰 Смотришь цены — значит интересно!'};
+const sAchObs=new IntersectionObserver(e=>{
+  e.forEach(en=>{
+    if(en.isIntersecting&&sectionAchievements[en.target.id]){
+      showToast(sectionAchievements[en.target.id],true);
+    }
+  });
+},{threshold:0.5});
+['about','game','pricing'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)sAchObs.observe(el);
+});
+
+// ==================
+// FEATURED CARD HOVER TILT
+// ==================
+document.querySelectorAll('.feat-mockup,.about-portrait').forEach(el=>{
+  el.addEventListener('mousemove',e=>{
+    const r=el.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-0.5;
+    const y=(e.clientY-r.top)/r.height-0.5;
+    el.style.transform=`perspective(800px) rotateY(${x*10}deg) rotateX(${-y*8}deg) translateY(-6px)`;
+  });
+  el.addEventListener('mouseleave',()=>el.style.transform='');
+});
+
+console.log('%c✦ DIAS Portfolio v2','color:#ff2060;font-family:monospace;font-size:20px;font-weight:bold');
+console.log('%c💖 Ты нашёл консоль? Напиши мне в TG @DuStYYY9','color:#e8b84b;font-size:13px');
+</script>
+</body>
+</html>
